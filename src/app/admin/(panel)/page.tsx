@@ -6,10 +6,12 @@ import { formatDate, usd } from "@/lib/format";
 import { paymentsEnabled } from "@/lib/payments";
 import { smtpConfigured } from "@/lib/mailer";
 import { AdminHeader, Badge, Panel } from "./ui";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Dashboard" };
 
 export default async function Dashboard() {
+  await requireAdmin();
   const today = todayET();
   const [[rev], [todayCount], [pendingReviews], [newMsgs], [subs], upcoming, recent] = await Promise.all([
     db.select({ total: sum(orders.total), n: count() }).from(orders).where(and(eq(orders.paymentStatus, "paid"), gte(orders.createdAt, sql`NOW() - INTERVAL 30 DAY`))),

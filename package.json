@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/lib/rules.test.ts",
     "db:local": "tsx scripts/dev-db.ts",
     "db:generate": "drizzle-kit generate && node scripts/embed-migrations.mjs",
     "db:setup": "tsx scripts/setup-db.ts",

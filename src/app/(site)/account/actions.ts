@@ -21,6 +21,8 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
   if (!rateLimit(`login:${ip}`, 10, 15 * 60_000)) return { message: "Too many attempts. Please wait 15 minutes." };
   const parsed = loginSchema.safeParse({ email: formData.get("email"), password: formData.get("password") });
   if (!parsed.success) return { errors: fieldErrors(parsed.error) };
+  // Per-account limit: still holds when the caller changes the IP header.
+  if (!rateLimit(`login:acct:${parsed.data.email}`, 10, 15 * 60_000)) return { message: "Too many attempts. Please wait 15 minutes." };
   const [c] = await db.select().from(customers).where(eq(customers.email, parsed.data.email)).limit(1);
   if (!c || !(await checkPassword(parsed.data.password, c.passwordHash))) return { message: "Incorrect email or password." };
   await createCustomerSession(c.id, c.email);

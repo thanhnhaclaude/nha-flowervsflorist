@@ -38,6 +38,7 @@ async function updateOrder(formData: FormData) {
 }
 
 export default async function AdminOrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
+  await requireAdmin();
   const id = Number((await params).id);
   const [order] = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
   if (!order) notFound();

@@ -61,7 +61,7 @@ export async function POST(req: Request) {
   const subtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
   let coupon = null;
   if (input.couponCode) {
-    const res = await findCoupon(input.couponCode, subtotal);
+    const res = await findCoupon(input.couponCode, subtotal, input.senderEmail);
     if (!res.ok) return NextResponse.json({ message: res.message, errors: { couponCode: res.message } }, { status: 422 });
     coupon = res.coupon;
   }
@@ -71,48 +71,51 @@ export async function POST(req: Request) {
 
   const code = orderCode();
   const accessToken = randomBytes(18).toString("base64url");
-  const [res] = await db.insert(orders).values({
-    code,
-    accessToken,
-    customerId: session?.id ?? null,
-    status: online ? "pending_payment" : "received",
-    paymentStatus: "unpaid",
-    senderName: input.senderName,
-    senderEmail: input.senderEmail,
-    senderPhone: input.senderPhone,
-    recipientName: input.recipientName,
-    recipientPhone: input.recipientPhone,
-    company: input.company || null,
-    addressType: input.addressType,
-    street: input.street,
-    apt: input.apt || null,
-    city: input.city,
-    state: input.state,
-    zip: input.zip,
-    deliveryDate: input.deliveryDate,
-    deliveryWindow: input.deliveryWindow,
-    cardMessage: input.cardMessage || null,
-    cardSignature: input.cardSignature || null,
-    instructions: input.instructions || null,
-    ...totals,
-    couponCode: coupon?.code ?? null,
+  // One transaction: an order must never be saved without its items.
+  const orderId = await db.transaction(async (tx) => {
+    const [res] = await tx.insert(orders).values({
+      code,
+      accessToken,
+      customerId: session?.id ?? null,
+      status: online ? "pending_payment" : "received",
+      paymentStatus: "unpaid",
+      senderName: input.senderName,
+      senderEmail: input.senderEmail,
+      senderPhone: input.senderPhone,
+      recipientName: input.recipientName,
+      recipientPhone: input.recipientPhone,
+      company: input.company || null,
+      addressType: input.addressType,
+      street: input.street,
+      apt: input.apt || null,
+      city: input.city,
+      state: input.state,
+      zip: input.zip,
+      deliveryDate: input.deliveryDate,
+      deliveryWindow: input.deliveryWindow,
+      cardMessage: input.cardMessage || null,
+      cardSignature: input.cardSignature || null,
+      instructions: input.instructions || null,
+      ...totals,
+      couponCode: coupon?.code ?? null,
+    });
+    await tx.insert(orderItems).values(
+      lines.map((l) => ({
+        orderId: res.insertId,
+        productId: l.p.id,
+        slug: l.p.slug,
+        name: l.p.name,
+        image: l.p.images[0] ?? null,
+        size: l.size,
+        sizeLabel: l.p.hasSizes ? sizeOf(l.size).label : "One size",
+        addOns: l.addOns.map((k) => ({ key: k, label: addOnOf(k)!.label, price: addOnOf(k)!.price })),
+        unitPrice: l.unit,
+        quantity: l.qty,
+        lineTotal: l.lineTotal,
+      })),
+    );
+    return res.insertId;
   });
-  const orderId = res.insertId;
-  await db.insert(orderItems).values(
-    lines.map((l) => ({
-      orderId,
-      productId: l.p.id,
-      slug: l.p.slug,
-      name: l.p.name,
-      image: l.p.images[0] ?? null,
-      size: l.size,
-      sizeLabel: l.p.hasSizes ? sizeOf(l.size).label : "One size",
-      addOns: l.addOns.map((k) => ({ key: k, label: addOnOf(k)!.label, price: addOnOf(k)!.price })),
-      unitPrice: l.unit,
-      quantity: l.qty,
-      lineTotal: l.lineTotal,
-    })),
-  );
 
   if (!online) {
     if (coupon) await db.update(coupons).set({ usedCount: sql`${coupons.usedCount} + 1` }).where(eq(coupons.id, coupon.id));

@@ -67,7 +67,7 @@ Trong phần **Environment variables**, thêm **từng dòng** trong `deploy/hos
 
 ## Bước 7: Kiểm tra sau khi chạy
 
-- [ ] https://flowervsflorist.com/api/health → `"database":{"status":"ok","products":45,...}`. Các biến đã khai báo phải là `true`, `stripeMode` là `live` hoặc `test`.
+- [ ] https://flowervsflorist.com/api/health → `"database":{"status":"ok","products":45,...}`. Các biến đã khai báo phải là `true`, `stripeMode` là `live` hoặc `test`. Từ khi đã đặt mật khẩu admin, người lạ chỉ thấy `database.status`: đăng nhập `/admin` trước rồi mở lại trang này để xem đủ.
 - [ ] Trang chủ, https://flowervsflorist.com/roses, https://flowervsflorist.com/product/crimson-classic-dozen-red-roses
 - [ ] https://flowervsflorist.com/admin → đăng nhập user `admin`, mật khẩu ghi ở dòng đầu `deploy/hostinger-env.txt`
 - [ ] Đặt thử một đơn → thanh toán Stripe → trang "Thank you"; email xác nhận đến khách và đến `contact@flowervsflorist.com`; trong Stripe → Webhooks, sự kiện `checkout.session.completed` trả về 200

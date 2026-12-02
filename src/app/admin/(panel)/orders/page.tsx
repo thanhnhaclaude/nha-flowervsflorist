@@ -5,10 +5,12 @@ import { todayET } from "@/lib/delivery";
 import { formatDate, usd } from "@/lib/format";
 import { STATUS_LABEL } from "@/components/order-view";
 import { AdminHeader, Badge, Table } from "../ui";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Orders" };
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; date?: string }> }) {
+  await requireAdmin();
   const { status, q, date } = await searchParams;
   const where: SQL[] = [];
   if (status && (ORDER_STATUSES as readonly string[]).includes(status)) where.push(eq(orders.status, status as (typeof ORDER_STATUSES)[number]));

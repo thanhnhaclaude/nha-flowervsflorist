@@ -1,6 +1,8 @@
 # Sổ luồng Cửa hàng & giao diện
 
 ## Trạng thái hiện tại
+- Rà soát 2026-12-02 đã sửa xong phần code; `npm test` (7 test tiền + ngày giao) chạy bằng `tsx --test`.
+- Site live (theo `/api/health` ngày 2026-12-02): Stripe đang `test`, thiếu `STRIPE_WEBHOOK_SECRET` và `SMTP_PASS` nên khách chưa mua được và không có email.
 - Footer/About/Terms/Privacy ghi đúng pháp nhân M&R MARKETING GROUP, LLC (Georgia, Control No. 12039036) sở hữu & vận hành tên miền — phục vụ xác minh Google Ads.
 - Next.js 16.4.6 (bản vá bảo mật; 16.4.2 bị build chặn SecurityFatalError).
 - npm audit 0 lỗ hổng; typescript-eslint 8.73.0 (minimatch 11.0.9, vá CVE-2026-118764).
@@ -11,11 +13,19 @@
 ## Quyết định đã chốt
 - Tên pháp nhân hiển thị nguyên văn `site.company.legalName` (chữ in hoa) ở footer/About/policy để khớp hồ sơ bang Georgia.
 - Next-day FedEx/UPS, không same-day (e350c08).
+- Mỗi trang trong `src/app/admin/(panel)` tự gọi `requireAdmin()` ở dòng đầu; trang admin mới cũng phải vậy (layout không đủ).
+- `/api/health` chỉ trả chi tiết cho admin đã đăng nhập (hoặc khi chưa đặt mật khẩu admin); người lạ chỉ thấy `database.status`.
+- Không giao vào ngày lễ của hãng và ngày liền sau (`commerce.holidays`). Mã WELCOME10 chỉ dùng cho đơn đầu của mỗi email.
 
 ## Việc cần làm tiếp
-- (chưa có)
+- [chủ shop] Trên Hostinger: điền khóa Stripe `sk_live_…`, tạo webhook và điền `STRIPE_WEBHOOK_SECRET`, điền `SMTP_PASS`.
+- [chủ shop] Đổi mật khẩu admin (`npm run hash-password`) và xóa dòng mật khẩu chữ thường trong `deploy/hostinger-env.txt`.
+- Xem log một request trên Hostinger để biết header chứa IP thật, rồi sửa `clientIp` trong `src/lib/rate-limit.ts` (đang có ghi chú `shortcut:`).
+- Mùa thu 2027: thêm ngày lễ 2028 vào `commerce.holidays` trong `src/lib/site.ts`.
+- Mô tả trang About còn chữ "florist-arranged", trái luật trong CLAUDE.md.
 
 ## Nhật ký
+- 2026-12-02 — Rà soát toàn dự án: kiểm tra admin ở từng trang, ngày lễ hãng vận chuyển, giờ ET, WELCOME10 đơn đầu, giới hạn đăng nhập theo tài khoản, transaction đơn hàng, khóa `/api/health`, chặn `source` lạ, thêm `npm test`, bỏ phần thừa same-day — (commit này)
 - 2026-11-20 — Vá CVE-2026-118764 (minimatch 10.2.6) bằng nâng typescript-eslint 8.73.0; audit 0 lỗi — (commit này)
 - 2026-11-19 — Thông tin pháp nhân M&R cho xác minh Google Ads; sửa title About bỏ "Florist-Crafted"; nâng Next 16.4.6 — (commit này)
 - 2026-10-30 — Tạo sổ luồng từ CLAUDE.md và lịch sử commit — (commit này)

@@ -4,10 +4,12 @@ import { asc } from "drizzle-orm";
 import { db, products } from "@/lib/db";
 import { img, usd } from "@/lib/format";
 import { AdminHeader, Badge, Table } from "../ui";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Products" };
 
 export default async function ProductsPage() {
+  await requireAdmin();
   const rows = await db.select().from(products).orderBy(asc(products.sortOrder), asc(products.id));
   return (
     <>

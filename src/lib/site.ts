@@ -3,7 +3,6 @@ export const site = {
   name: "FlowerVsFlorist",
   domain: "flowervsflorist.com",
   url: (process.env.NEXT_PUBLIC_SITE_URL?.startsWith("http") ? process.env.NEXT_PUBLIC_SITE_URL : "https://flowervsflorist.com").replace(/\/+$/, ""),
-  tagline: "Farm-fresh flowers, delivered tomorrow",
   description:
     "Send fresh flowers online with next-day flower delivery anywhere in the USA. Roses, birthday bouquets, sympathy flowers and plants, carefully packed and shipped overnight.",
   phone: "+14782198398",
@@ -61,15 +60,9 @@ export const commerce = {
   deliveryDays: ["Tue", "Wed", "Thu", "Fri", "Sat"],
   maxDaysAhead: 90,
   timeZone: "America/New_York",
+  /** Days FedEx/UPS neither pick up nor deliver. Add the next year's dates every autumn. */
+  holidays: ["2026-12-25", "2027-01-01", "2027-05-31", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-25", "2028-01-01"],
 } as const;
-
-/** Carrier delivery: no time windows. Kept as a list so past orders still display a label. */
-export const deliveryWindows = [
-  { value: "anytime", label: "By end of day (carrier delivery)" },
-  { value: "morning", label: "Morning" },
-  { value: "afternoon", label: "Afternoon" },
-  { value: "evening", label: "Evening" },
-] as const;
 
 export const addOns = [
   { key: "vase", label: "Upgrade to Premium Glass Vase", price: 1499 },

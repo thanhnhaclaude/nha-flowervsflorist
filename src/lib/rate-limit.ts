@@ -14,6 +14,8 @@ export function rateLimit(key: string, limit: number, windowMs: number) {
   return true;
 }
 
+// shortcut: trusts the first X-Forwarded-For entry, which a client can set itself; read the header Hostinger
+// fills with the real IP once a request log confirms which one. Sign-in also has limits that don't use the IP.
 export function clientIp(req: Request | Headers) {
   const h = req instanceof Headers ? req : req.headers;
   return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";

@@ -16,7 +16,7 @@ async function createCoupon(fd: FormData) {
   const value = type === "fixed" ? Math.round(raw * 100) : Math.round(raw);
   const minSubtotal = Math.round((parseFloat(String(fd.get("minSubtotal") ?? "0")) || 0) * 100);
   const maxUses = Number(fd.get("maxUses")) || null;
-  const endsAt = fd.get("endsAt") ? new Date(`${fd.get("endsAt")}T23:59:59`) : null;
+  const endsAt = fd.get("endsAt") ? new Date(`${fd.get("endsAt")}T23:59:59-05:00`) /* end of day, Eastern */ : null;
   if (!code || !["percent", "fixed", "free_delivery"].includes(type) || (type === "percent" && (value < 1 || value > 100))) redirect("/admin/coupons?error=1");
   const [dupe] = await db.select({ id: coupons.id }).from(coupons).where(eq(coupons.code, code)).limit(1);
   if (dupe) redirect("/admin/coupons?error=dupe");
@@ -36,6 +36,7 @@ async function toggleCoupon(fd: FormData) {
 const describe = (c: { type: string; value: number }) => (c.type === "percent" ? `${c.value}% off` : c.type === "fixed" ? `${usd(c.value)} off` : "Free delivery");
 
 export default async function CouponsPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  await requireAdmin();
   const rows = await db.select().from(coupons).orderBy(desc(coupons.createdAt));
   const { error } = await searchParams;
   return (

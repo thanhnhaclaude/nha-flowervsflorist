@@ -27,7 +27,6 @@ export type CouponLike = { type: "percent" | "fixed" | "free_delivery"; value: n
 
 export function computeTotals(subtotal: number, opts: { coupon?: CouponLike | null } = {}) {
   let deliveryFee = subtotal >= commerce.freeDeliveryThreshold ? 0 : commerce.deliveryFee;
-  const sameDayFee = 0; // legacy column on orders; next-day shipping has no rush fee
   let discount = 0;
   const c = opts.coupon;
   if (c && subtotal >= c.minSubtotal) {
@@ -35,8 +34,8 @@ export function computeTotals(subtotal: number, opts: { coupon?: CouponLike | nu
     else if (c.type === "fixed") discount = Math.min(c.value, subtotal);
     else if (c.type === "free_delivery") deliveryFee = 0;
   }
-  const total = Math.max(0, subtotal - discount + deliveryFee + sameDayFee);
-  return { subtotal, deliveryFee, sameDayFee, discount, total };
+  const total = Math.max(0, subtotal - discount + deliveryFee);
+  return { subtotal, deliveryFee, discount, total };
 }
 
 export type { AddOnKey };

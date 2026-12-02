@@ -11,7 +11,8 @@ export const metadata = { title: "Admin sign in", robots: { index: false } };
 
 async function signIn(formData: FormData) {
   "use server";
-  if (!rateLimit(`admin-login:${clientIp(await headers())}`, 8, 15 * 60_000)) redirect("/admin/login?error=rate");
+  // The second limit counts every attempt, so changing the IP header does not reset it.
+  if (!rateLimit(`admin-login:${clientIp(await headers())}`, 8, 15 * 60_000) || !rateLimit("admin-login:all", 30, 15 * 60_000)) redirect("/admin/login?error=rate");
   const username = String(formData.get("username") ?? "");
   const password = String(formData.get("password") ?? "");
   if (!(await verifyAdmin(username, password))) redirect("/admin/login?error=1");

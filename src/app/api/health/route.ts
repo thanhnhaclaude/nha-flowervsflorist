@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { count } from "drizzle-orm";
 import { db, posts, products } from "@/lib/db";
+import { getAdmin } from "@/lib/auth";
 import { dbConnection } from "@/lib/db/config";
 import { env } from "@/lib/env";
 
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Deployment health check: database connection, row counts and which env vars are set.
- * Returns only true/false and error codes — never secrets or values.
+ * Returns only true/false and error codes — never secrets or values. Visitors only get the database status.
  */
 export async function GET() {
   const envSet = Object.fromEntries(
@@ -32,8 +33,13 @@ export async function GET() {
     const err = e as { code?: string; cause?: { code?: string } };
     database = { status: "error", code: err.cause?.code ?? err.code ?? "UNKNOWN" };
   }
+  // Details only for a signed-in admin, or while admin sign-in isn't set up yet (first deploy).
+  const setupDone = Boolean(env("ADMIN_PASSWORD_HASH")) && (env("AUTH_SECRET")?.length ?? 0) >= 32;
+  const full = !setupDone || Boolean(await getAdmin());
   return NextResponse.json(
-    { node: process.version, stripeMode: env("STRIPE_SECRET_KEY")?.startsWith("sk_live") ? "live" : env("STRIPE_SECRET_KEY") ? "test" : "off", env: envSet, dbConfig, database },
+    full
+      ? { node: process.version, stripeMode: env("STRIPE_SECRET_KEY")?.startsWith("sk_live") ? "live" : env("STRIPE_SECRET_KEY") ? "test" : "off", env: envSet, dbConfig, database }
+      : { database: { status: database.status }, note: "Sign in at /admin for details." },
     { headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } },
   );
 }

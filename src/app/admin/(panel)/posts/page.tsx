@@ -3,10 +3,12 @@ import { desc } from "drizzle-orm";
 import { db, posts } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { AdminHeader, Badge, Table } from "../ui";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Blog posts" };
 
 export default async function PostsPage() {
+  await requireAdmin();
   const rows = await db.select().from(posts).orderBy(desc(posts.publishedAt));
   return (
     <>

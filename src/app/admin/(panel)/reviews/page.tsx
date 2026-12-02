@@ -24,6 +24,7 @@ async function moderate(fd: FormData) {
 }
 
 export default async function ReviewsPage() {
+  await requireAdmin();
   const rows = await db
     .select({ r: reviews, productName: products.name, productSlug: products.slug })
     .from(reviews)

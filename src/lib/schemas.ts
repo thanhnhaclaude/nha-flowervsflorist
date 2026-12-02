@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { US_STATES, addOns, deliveryWindows } from "./site";
+import { US_STATES, addOns } from "./site";
 
 const phone = z
   .string()
@@ -18,7 +18,7 @@ export const reviewSchema = z.object({
   website: z.string().optional(), // honeypot
 });
 
-export const newsletterSchema = z.object({ email, source: z.string().max(40).optional() });
+export const newsletterSchema = z.object({ email, source: z.string().regex(/^[a-z-]{1,40}$/).optional() }); // source goes into the CSV export: letters and dashes only
 
 export const contactSchema = z.object({
   name: name("your name"),
@@ -57,7 +57,7 @@ export const checkoutSchema = z.object({
   state: z.enum(stateCodes, { message: "Choose a state" }),
   zip: z.string().trim().regex(/^\d{5}(-\d{4})?$/, "Enter a 5-digit ZIP code"),
   deliveryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a delivery date"),
-  deliveryWindow: z.enum(deliveryWindows.map((w) => w.value) as [string, ...string[]]),
+  deliveryWindow: z.literal("anytime"), // carrier delivery has no time windows
   cardMessage: z.string().trim().max(300, "Card messages can be up to 300 characters").optional(),
   cardSignature: z.string().trim().max(120).optional(),
   instructions: z.string().trim().max(500).optional(),

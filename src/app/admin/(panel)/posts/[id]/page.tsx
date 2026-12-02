@@ -5,10 +5,12 @@ import { db, posts } from "@/lib/db";
 import { AdminHeader } from "../../ui";
 import { PostForm } from "../post-form";
 import { deletePost } from "../actions";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Edit post" };
 
 export default async function EditPostPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
+  await requireAdmin();
   const [post] = await db.select().from(posts).where(eq(posts.id, Number((await params).id))).limit(1);
   if (!post) notFound();
   const { saved } = await searchParams;

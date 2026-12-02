@@ -34,11 +34,14 @@ const weekdayOf = (ymd: string) => WEEKDAYS[new Date(`${ymd}T12:00:00Z`).getUTCD
 
 export const todayET = (now = new Date()) => partsInTz(now).ymd;
 
-/** Carriers deliver flowers Tuesday–Saturday. */
-export const isDeliveryDay = (ymd: string) => commerce.deliveryDays.includes(weekdayOf(ymd) as (typeof commerce.deliveryDays)[number]);
+const isHoliday = (ymd: string) => (commerce.holidays as readonly string[]).includes(ymd);
 
-/** Ship days are Monday–Friday. */
-const isShipDay = (ymd: string) => ["Mon", "Tue", "Wed", "Thu", "Fri"].includes(weekdayOf(ymd));
+/** Carriers deliver flowers Tuesday–Saturday, except on a holiday or the day after one (nothing ships on the holiday). */
+export const isDeliveryDay = (ymd: string) =>
+  commerce.deliveryDays.includes(weekdayOf(ymd) as (typeof commerce.deliveryDays)[number]) && !isHoliday(ymd) && !isHoliday(addDays(ymd, -1));
+
+/** Ship days are Monday–Friday, except carrier holidays. */
+const isShipDay = (ymd: string) => ["Mon", "Tue", "Wed", "Thu", "Fri"].includes(weekdayOf(ymd)) && !isHoliday(ymd);
 
 function nextDeliveryDayOnOrAfter(ymd: string) {
   let d = ymd;

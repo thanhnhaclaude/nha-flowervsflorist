@@ -2,10 +2,12 @@ import { count, desc, eq } from "drizzle-orm";
 import { customers, db, orders } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { AdminHeader, Table } from "../ui";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Customers" };
 
 export default async function CustomersPage() {
+  await requireAdmin();
   const rows = await db
     .select({ c: customers, orderCount: count(orders.id) })
     .from(customers)

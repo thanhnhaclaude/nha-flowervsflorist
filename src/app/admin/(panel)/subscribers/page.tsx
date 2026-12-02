@@ -2,10 +2,12 @@ import { desc } from "drizzle-orm";
 import { db, subscribers } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { AdminHeader, Badge, Table } from "../ui";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Subscribers" };
 
 export default async function SubscribersPage() {
+  await requireAdmin();
   const rows = await db.select().from(subscribers).orderBy(desc(subscribers.createdAt)).limit(1000);
   return (
     <>

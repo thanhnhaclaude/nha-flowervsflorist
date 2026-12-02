@@ -1,6 +1,6 @@
 # FlowerVsFlorist — Design System (Master)
 
-Direction: **vibrant mass-market florist** (1-800-Flowers / FTD energy) with an editorial serif for warmth. Conversion-first: strong CTA repetition, urgency (same-day countdown), trust signals near every purchase decision.
+Direction: **vibrant mass-market florist** (1-800-Flowers / FTD energy) with an editorial serif for warmth. Conversion-first: strong CTA repetition, urgency (next-day cut-off countdown), trust signals near every purchase decision.
 
 Tokens live in `src/app/globals.css` (`@theme`). Never hard-code hex values in components.
 
@@ -13,7 +13,7 @@ Tokens live in `src/app/globals.css` (`@theme`). Never hard-code hex values in c
 | `rose-600` / `rose-700` | #e11d48 / #be123c | Primary CTA (Add to cart, Checkout) and its hover |
 | `blush` / `petal` | #fff5f8 / #fde8f0 | Section backgrounds, tiles |
 | `gold` | #f5a524 | Accents, stars, bullet dots (never text on white) |
-| `leaf` / `leaf-soft` | #15803d / #e8f6ec | Same-day delivery, success, free-delivery meter |
+| `leaf` / `leaf-soft` | #15803d / #e8f6ec | Next-day delivery, success, free-delivery meter |
 | `ink` / `muted` | #2a1520 / #6b5560 | Body text (both ≥ 4.5:1 on white) |
 | `line` | #f0e2e9 | Borders, dividers |
 

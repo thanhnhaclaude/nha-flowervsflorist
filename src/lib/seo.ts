@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { addressLine, site } from "./site";
+import { site } from "./site";
 import { img } from "./format";
 
 export function pageMeta(opts: { title: string; description: string; path: string; image?: string; noindex?: boolean; type?: "website" | "article" }): Metadata {
@@ -88,5 +88,3 @@ export function faqJsonLd(faqs: { q: string; a: string }[]) {
     mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
   };
 }
-
-export const companyLine = `${site.company.displayName} · ${addressLine}`;

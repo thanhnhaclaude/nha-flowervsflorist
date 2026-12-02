@@ -2,7 +2,7 @@
 
 Shop hoa tiếng Anh của M&R Marketing Group, LLC (Macon, GA). Next.js 16 + MySQL (Drizzle) + Stripe. Chủ shop tự deploy Hostinger theo `HUONG-DAN-DEPLOY-HOSTINGER.md`.
 
-Build: `npm run build` · Nhánh làm việc: `main` · Trả lời chủ shop bằng tiếng Việt.
+Build: `npm run build` · Test: `npm test` · Nhánh làm việc: `main` · Trả lời chủ shop bằng tiếng Việt.
 
 ## Luật cốt lõi
 - Giao hàng next-day qua FedEx/UPS (đặt trước 2 PM ET thứ Hai–Sáu, giao thứ Ba–Bảy). Không có mạng lưới florist: không bao giờ hứa giao trong ngày, khung giờ giao hay "our florists".

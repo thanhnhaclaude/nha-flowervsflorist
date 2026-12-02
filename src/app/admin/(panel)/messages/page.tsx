@@ -17,6 +17,7 @@ async function toggle(fd: FormData) {
 }
 
 export default async function MessagesPage() {
+  await requireAdmin();
   const rows = await db.select().from(messages).orderBy(messages.handled, desc(messages.createdAt)).limit(200);
   return (
     <>

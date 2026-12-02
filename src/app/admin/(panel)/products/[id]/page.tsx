@@ -6,10 +6,12 @@ import { categories } from "@/data/categories";
 import { AdminHeader } from "../../ui";
 import { ProductForm } from "../product-form";
 import { deleteProduct } from "../actions";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Edit product" };
 
 export default async function EditProductPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
+  await requireAdmin();
   const [product] = await db.select().from(products).where(eq(products.id, Number((await params).id))).limit(1);
   if (!product) notFound();
   const { saved } = await searchParams;
