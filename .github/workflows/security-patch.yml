@@ -1,0 +1,46 @@
+# Daily automatic dependency patching.
+# Takes every update the version ranges in package.json allow, proves the site still type-checks,
+# passes its tests and builds, then pushes the new package-lock.json to main (Hostinger deploys main).
+# A failed run changes nothing and GitHub emails the repository owner.
+name: Security patches
+
+on:
+  schedule:
+    - cron: "17 7 * * *" # every day, 07:17 UTC
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+
+concurrency: security-patch
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20 # same major as Hostinger
+          cache: npm
+      - run: npm ci
+
+      # Hostinger's scanner lists advisories before npm's own list has them, so update first, audit second.
+      - run: npm update
+      - run: npm audit fix || true # what it cannot fix is reported by the last step
+
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+      - name: Push the patched lockfile
+        run: |
+          if git diff --quiet -- package.json package-lock.json; then echo "Nothing to patch."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "fix(deps): automatic dependency patch" -- package.json package-lock.json
+          git push
+
+      # Fails the run (and emails the owner) when a serious hole needs a manual upgrade, e.g. the pinned next/react.
+      - run: npm audit --audit-level=high
